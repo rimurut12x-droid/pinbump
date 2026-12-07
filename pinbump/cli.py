@@ -51,6 +51,13 @@ def _model_label(config_path: str | None) -> str:
     return Path(config_path).name
 
 
+def _rel(path: Path) -> str:
+    try:
+        return str(path.relative_to(Path.cwd()))
+    except ValueError:
+        return str(path)
+
+
 def _ask(tool_name: str, args: dict, approval_id: str) -> bool:
     print(f"\nApproval needed: {tool_name} {json.dumps(args)}")
     try:
@@ -129,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
     out_path = scan.root / a.out
     if a.plan or not candidates:
         out_path.write_text(render(scan, old, new, between, candidates, None))
-        print(f"wrote {out_path}")
+        print(f"wrote {_rel(out_path)}")
         return 0
 
     label = _model_label(config)
@@ -152,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
 
     out_path.write_text(render(scan, old, new, between, candidates, findings, bump, label))
     counts = {s: sum(f.severity == s for f in findings) for s in ("breaking", "behavior", "unclassified", "none")}
-    print(f"wrote {out_path}  " + "  ".join(f"{k}={v}" for k, v in counts.items()))
+    print(f"wrote {_rel(out_path)}  " + "  ".join(f"{k}={v}" for k, v in counts.items()))
     return 3 if counts["breaking"] else 0
 
 
